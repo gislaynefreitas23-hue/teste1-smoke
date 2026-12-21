@@ -133,6 +133,7 @@ export function CheckoutPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<CheckoutResponse | null>(null);
   const [copiedPix, setCopiedPix] = useState(false);
+  const [copiedPixKey, setCopiedPixKey] = useState(false);
 
   const { settings } = useStoreSettings();
   const targetCityId: "cuiaba" | "sao-paulo" = (cartCityId || selectedCityId || "cuiaba") as any;
@@ -727,6 +728,13 @@ export function CheckoutPage() {
     setTimeout(() => setCopiedPix(false), 3000);
   }
 
+  function copyPixKey() {
+    if (!confirmedOrder?.paymentResult.pixKey) return;
+    navigator.clipboard.writeText(confirmedOrder.paymentResult.pixKey);
+    setCopiedPixKey(true);
+    setTimeout(() => setCopiedPixKey(false), 3000);
+  }
+
   // --- Tela de Confirmação do Pedido ---
   if (confirmedOrder) {
     const { orderId, orderSummary, paymentResult, address, customer } = confirmedOrder;
@@ -769,14 +777,24 @@ export function CheckoutPage() {
                 <QrCode className="h-5 w-5" />
                 <span>Pague com Pix Instantâneo</span>
               </div>
+              {paymentResult.pixHolderName && (
+                <p className="mt-2 text-xs text-slate-300">
+                  Titular:{" "}
+                  <strong className="text-white">{paymentResult.pixHolderName}</strong>
+                  {" · "}
+                  Valor:{" "}
+                  <strong className="text-primary">{formatBRL(orderSummary.total)}</strong>
+                </p>
+              )}
               <p className="mt-1 text-xs text-muted-foreground">
-                Copie o código abaixo e cole no aplicativo do seu banco:
+                Copie o código Pix Copia e Cola abaixo e cole no aplicativo do seu banco:
               </p>
 
               <div className="mt-4 flex items-center gap-2 rounded-xl border border-slate-700 bg-black/40 p-2.5">
                 <input
                   type="text"
                   readOnly
+                  aria-label="Código Pix Copia e Cola"
                   value={paymentResult.pixCode}
                   className="w-full bg-transparent font-mono text-xs text-slate-300 focus:outline-none"
                 />
@@ -789,6 +807,32 @@ export function CheckoutPage() {
                   {copiedPix ? "Copiado!" : "Copiar"}
                 </Button>
               </div>
+
+              {paymentResult.pixKey && (
+                <div className="mt-4 border-t border-slate-800 pt-4">
+                  <p className="text-[11px] text-muted-foreground">
+                    Ou utilize diretamente a chave Pix aleatória:
+                  </p>
+                  <div className="mt-2 flex items-center gap-2 rounded-xl border border-slate-700/80 bg-black/30 p-2">
+                    <input
+                      type="text"
+                      readOnly
+                      aria-label="Chave Pix"
+                      value={paymentResult.pixKey}
+                      className="w-full bg-transparent font-mono text-xs text-slate-200 focus:outline-none"
+                    />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={copyPixKey}
+                      className="shrink-0 gap-1.5 border-slate-700 text-xs"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                      {copiedPixKey ? "Copiada!" : "Copiar chave"}
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

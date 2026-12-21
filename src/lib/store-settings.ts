@@ -34,6 +34,9 @@ export interface StoreSettings {
   slogan: string;
   whatsappNumber: string;
   whatsappMessage: string;
+  pixKey: string;
+  pixHolderName: string;
+  pixCity: string;
   deliveryFeeCuiaba: number;
   cashbackRate: number;
   cashbackTitle: string;
@@ -88,6 +91,9 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   slogan: "Conecte-se à sua vibe.",
   whatsappNumber: "5565999210066",
   whatsappMessage: "Olá! Gostaria de fazer um pedido.",
+  pixKey: "bc3369ab-df08-4bb7-9578-36178bade731",
+  pixHolderName: "GISLAYNNE FREITAS QUEIROZ",
+  pixCity: "CUIABA",
   deliveryFeeCuiaba: 10.0,
   cashbackRate: 0.05,
   cashbackTitle: "Cashback na sua próxima compra",
@@ -261,6 +267,18 @@ export function getStoreSettings(): StoreSettings {
       },
       productVariations: parsed.productVariations || {},
       productShortDescriptions: parsed.productShortDescriptions || {},
+      pixKey:
+        typeof parsed.pixKey === "string" && parsed.pixKey.trim()
+          ? parsed.pixKey.trim()
+          : DEFAULT_STORE_SETTINGS.pixKey,
+      pixHolderName:
+        typeof parsed.pixHolderName === "string" && parsed.pixHolderName.trim()
+          ? parsed.pixHolderName.trim()
+          : DEFAULT_STORE_SETTINGS.pixHolderName,
+      pixCity:
+        typeof parsed.pixCity === "string" && parsed.pixCity.trim()
+          ? parsed.pixCity.trim()
+          : DEFAULT_STORE_SETTINGS.pixCity,
     };
   } catch {
     return DEFAULT_STORE_SETTINGS;
@@ -369,6 +387,18 @@ export async function fetchRemoteStoreSettings(force = false): Promise<StoreSett
               productVariations: parsed.productVariations || {},
               productShortDescriptions: parsed.productShortDescriptions || {},
               cityInventories: parsed.cityInventories || {},
+              pixKey:
+                typeof parsed.pixKey === "string" && parsed.pixKey.trim()
+                  ? parsed.pixKey.trim()
+                  : DEFAULT_STORE_SETTINGS.pixKey,
+              pixHolderName:
+                typeof parsed.pixHolderName === "string" && parsed.pixHolderName.trim()
+                  ? parsed.pixHolderName.trim()
+                  : DEFAULT_STORE_SETTINGS.pixHolderName,
+              pixCity:
+                typeof parsed.pixCity === "string" && parsed.pixCity.trim()
+                  ? parsed.pixCity.trim()
+                  : DEFAULT_STORE_SETTINGS.pixCity,
             };
             sharedSettingsCache = merged;
             lastFetchTime = Date.now();

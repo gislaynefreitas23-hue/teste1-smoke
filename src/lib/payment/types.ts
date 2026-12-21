@@ -65,6 +65,8 @@ export type PaymentCreationResult = {
   method: PaymentMethod;
   amount: number;
   pixCode?: string;
+  pixKey?: string;
+  pixHolderName?: string;
   pixQrCodeBase64?: string;
   instructions?: string;
   isTestMode: boolean;
